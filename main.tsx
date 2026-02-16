@@ -33,9 +33,11 @@ app.get("/", (c) => {
   return c.html(
     <SiteLayout context={c}>
       <h1>AT Protocol OAuth Template</h1>
-      <h2>for Deno, Hono, and HTMX</h2>
+      <h3>for Deno, Hono, and HTMX</h3>
 
-      <h3>Getting Started</h3>
+      <hr />
+
+      <h2>Getting Started</h2>
       <ol>
         <li>
           <div style={{ display: "flex", "flex-direction": "column", gap: "0.25em" }}>
@@ -56,7 +58,9 @@ app.get("/", (c) => {
         </li>
       </ol>
 
-      <h3>Packages</h3>
+      <hr />
+
+      <h2>Packages</h2>
       <ul>
         <li><a href="https://deno.com">Deno</a> - Runtime and package manager</li>
         <li><a href="https://hono.dev">Hono</a> - Web application framework</li>
@@ -65,6 +69,11 @@ app.get("/", (c) => {
           <a href="https://jsr.io/@tijs/atproto-oauth">@tijs/atproto-oauth</a> - AT Protocol OAuth library
         </li>
       </ul>
+
+      <p style={{ "font-style": "italic" }}>
+        Source hosted on <a href="https://tangled.org/zeu.dev/atproto-oauth-deno">Tangled</a>
+        , mirrored on <a href="https://github.com/zeucapua/atproto-oauth-deno-demo">GitHub</a>
+      </p>
     </SiteLayout>
   )
 });
