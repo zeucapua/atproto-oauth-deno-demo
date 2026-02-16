@@ -1,4 +1,4 @@
-import { Context, Hono } from "hono";
+import { Hono } from "hono";
 import { createATProtoOAuth } from "@tijs/atproto-oauth";
 import { MemoryStorage } from "@tijs/atproto-storage";
 import { LoginForm, SiteLayout } from "./components.tsx";
@@ -7,7 +7,7 @@ const app = new Hono();
 
 export const oauth = createATProtoOAuth({
   baseUrl: "http://127.0.0.1:8000/",
-  appName: "Pedro",
+  appName: "AT Protocol OAuth Example App",
   cookieSecret: Deno.env.get("COOKIE_SECRET")!,
   storage: new MemoryStorage(),
   sessionTtl: 60 * 60 * 24 * 14, // 14 days
@@ -23,41 +23,72 @@ app.post("/api/auth/logout", async (c) => {
   if (success) {
     return c.html(<LoginForm />)
   }
-  return res;
+  else {
+    return c.html(<p hx-swap-oob="innerHTML:#error">Error: Logout unsuccessful</p>)
+  }
 });
 
-// Mount OAuth routes
+// Routes
 app.get("/", (c) => {
   return c.html(
     <SiteLayout context={c}>
-      <h1>Hello</h1>
+      <h1>AT Protocol OAuth Template</h1>
+      <h2>for Deno, Hono, and HTMX</h2>
+
+      <h3>Getting Started</h3>
+      <ol>
+        <li>
+          <div style={{ display: "flex", "flex-direction": "column", gap: "0.25em" }}>
+            <p>Set up <code>.env</code> file with a <code>COOKIE_SECRET</code> variable</p>
+            <code style={{ background: "lightgray", padding: "1em", width: "fit-content" }}>
+              COOKIE_SECRET=[run `openssl rand -base64 64` in the terminal`]
+            </code>
+          </div>
+        </li>
+
+        <li>
+          <div style={{ display: "flex", "flex-direction": "column", gap: "0.25em" }}>
+            <p>Run the web application</p>
+            <code style={{ background: "lightgray", padding: "1em", width: "fit-content" }}>
+              deno task start
+            </code>
+          </div>
+        </li>
+      </ol>
+
+      <h3>Packages</h3>
+      <ul>
+        <li><a href="https://deno.com">Deno</a> - Runtime and package manager</li>
+        <li><a href="https://hono.dev">Hono</a> - Web application framework</li>
+        <li><a href="https://htmx.org">HTMX</a> - AJAX library</li>
+        <li>
+          <a href="https://jsr.io/@tijs/atproto-oauth">@tijs/atproto-oauth</a> - AT Protocol OAuth library
+        </li>
+      </ul>
     </SiteLayout>
   )
 });
 
 // Protected route example
-app.get("/api/profile", async (c) => {
-  const { session, setCookieHeader, error } = await oauth.getSessionFromRequest(
+app.get("/profile", async (c) => {
+  const { session, error } = await oauth.getSessionFromRequest(
     c.req.raw,
   );
 
-  if (!session) {
-    return c.json({ error: error?.message || "Not authenticated" }, 401);
+  if (!session || error) {
+    return c.html(
+      <SiteLayout context={c}>
+        <p>No profile logged in</p>
+      </SiteLayout>
+    )
   }
 
-  // Make authenticated API call
-  const response = await session.makeRequest(
-    "GET",
-    `${session.pdsUrl}/xrpc/app.bsky.actor.getProfile?actor=${session.did}`,
+  return c.html(
+    <SiteLayout context={c}>
+      <p>PDS: {session.pdsUrl}</p>
+      <p>DID: {session.did}</p>
+    </SiteLayout>
   );
-
-  const profile = await response.json();
-
-  const res = c.json(profile);
-  if (setCookieHeader) {
-    res.headers.set("Set-Cookie", setCookieHeader);
-  }
-  return res;
 });
 
 Deno.serve(app.fetch);
