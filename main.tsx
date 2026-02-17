@@ -43,7 +43,7 @@ app.get("/", (c) => {
           <div style={{ display: "flex", "flex-direction": "column", gap: "0.25em" }}>
             <p>Set up <code>.env</code> file with a <code>COOKIE_SECRET</code> variable</p>
             <code style={{ background: "lightgray", padding: "1em", width: "fit-content" }}>
-              COOKIE_SECRET=[run `openssl rand -base64 64` in the terminal`]
+              COOKIE_SECRET=[run `openssl rand -base64 64` in the terminal]
             </code>
           </div>
         </li>
