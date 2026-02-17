@@ -6,7 +6,7 @@ import { LoginForm, SiteLayout } from "./components.tsx";
 const app = new Hono();
 
 export const oauth = createATProtoOAuth({
-  baseUrl: "http://127.0.0.1:8000/",
+  baseUrl: "https://atproto-oauth-deno-demo.zeu.deno.net", // or for local dev: "http://127.0.0.1:8000/",
   appName: "AT Protocol OAuth Example App",
   cookieSecret: Deno.env.get("COOKIE_SECRET")!,
   storage: new MemoryStorage(),
